@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: desafio2-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: desafio2
+    volumes:
+      - desafio2-data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  reader:
+    build:
+      context: .
+      dockerfile: Dockerfile.reader
+    container_name: desafio2-reader
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: desafio2
+      DB_USER: postgres
+      DB_PASSWORD: postgres123
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  desafio2-data:
+    name: desafio2-data

@@ -1,0 +1,12 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Instalar dependências
+RUN pip install psycopg2-binary
+
+# Copiar script
+COPY reader.py .
+
+# Executar script
+CMD ["python", "reader.py"]

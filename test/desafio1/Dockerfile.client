@@ -1,0 +1,11 @@
+FROM alpine:latest
+
+# Instalar curl
+RUN apk add --no-cache curl
+
+# Copiar script de requisições
+COPY client-script.sh /client-script.sh
+RUN chmod +x /client-script.sh
+
+# Executar script
+CMD ["/client-script.sh"]

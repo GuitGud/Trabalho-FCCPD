@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  # API Gateway - Ponto único de entrada
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: desafio5-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - USERS_SERVICE_URL=http://users-service:5001
+      - ORDERS_SERVICE_URL=http://orders-service:5002
+    depends_on:
+      - users-service
+      - orders-service
+    networks:
+      - desafio5-network
+    restart: unless-stopped
+
+  # Microsserviço de Usuários
+  users-service:
+    build:
+      context: ./users-service
+      dockerfile: Dockerfile
+    container_name: desafio5-users
+    networks:
+      - desafio5-network
+    restart: unless-stopped
+    # Porta não exposta externamente - acesso apenas via gateway
+
+    # Microsserviço de Pedidos
+  orders-service:
+    build:
+      context: ./orders-service
+      dockerfile: Dockerfile
+    container_name: desafio5-orders
+    networks:
+      - desafio5-network
+    restart: unless-stopped
+    # Porta não exposta externamente - acesso apenas via gateway
+
+networks:
+  desafio5-network:
+    driver: bridge
+    name: desafio5-network

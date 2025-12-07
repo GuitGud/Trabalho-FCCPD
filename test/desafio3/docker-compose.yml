@@ -1,0 +1,78 @@
+version: '3.8'
+
+services:
+  # Serviço Web (Flask API)
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+    container_name: desafio3-web
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_NAME=desafio3
+      - DB_USER=postgres
+      - DB_PASSWORD=postgres123
+      - REDIS_HOST=cache
+      - REDIS_PORT=6379
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks:
+      - desafio3-network
+    restart: unless-stopped
+
+  # Serviço de Banco de Dados (PostgreSQL)
+  db:
+    image: postgres:15-alpine
+    container_name: desafio3-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+      POSTGRES_DB: desafio3
+    volumes:
+      - desafio3-db-data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    networks:
+      - desafio3-network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres -d desafio3" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # Serviço de Cache (Redis)
+  cache:
+    image: redis:7-alpine
+    container_name: desafio3-cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - desafio3-cache-data:/data
+    networks:
+      - desafio3-network
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+# Rede interna para comunicação entre serviços
+networks:
+  desafio3-network:
+    driver: bridge
+    name: desafio3-network
+
+# Volumes para persistência
+volumes:
+  desafio3-db-data:
+    name: desafio3-db-data
+  desafio3-cache-data:
+    name: desafio3-cache-data
